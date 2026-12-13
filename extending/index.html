@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Extending spider</title>
+    <link rel="icon" href="../static/img/logo.png">
+    <link rel="stylesheet" href="../static/css/style.css">
+  </head>
+  <body>
+    <div class="page">
+
+      <header>
+        <a class="brand" href="../"><img src="../static/img/logo.png" alt="">spider</a>
+        <nav>
+          <a href="../">Home</a>
+          <a href="../install/">Install</a>
+          <a href="../usage/">Using</a>
+          <a href="../configuring/">Configuring</a>
+          <a href="../extending/" aria-current="page">Extending</a>
+        </nav>
+      </header>
+
+      <h1>Extending spider</h1>
+      <p class="lead">When settings aren't enough, a few lines of Lua let you add commands, react to what you're doing,
+        theme the whole browser or write plugins to share. You don't need to know Lua well; the examples below are
+        meant to be copied and tweaked.</p>
+
+      <div class="toc">
+        <ul>
+          <li><a href="#start">Your init.lua</a></li>
+          <li><a href="#commands">Your own commands and keys</a></li>
+          <li><a href="#events">Reacting to what happens</a></li>
+          <li><a href="#themes">Themes</a></li>
+          <li><a href="#segments">Status line pieces</a></li>
+          <li><a href="#ui">Asking questions and showing lists</a></li>
+          <li><a href="#modes">Modes of your own</a></li>
+          <li><a href="#pages">Working with pages</a></li>
+          <li><a href="#programs">Running other programs</a></li>
+          <li><a href="#userscripts">Userscripts (qutebrowser compatible)</a></li>
+          <li><a href="#plugins">Plugins</a></li>
+          <li><a href="#reference">Reference</a></li>
+        </ul>
+      </div>
+
+      <h2 id="start">Your init.lua</h2>
+      <p>spider runs <code>~/.config/spider/init.lua</code> every time it starts. Open it with <code>:config-edit</code>;
+        when you save and close the editor, spider reloads it. You can also reload by hand with
+        <code>:config-source</code>.</p>
+      <pre><code>-- ~/.config/spider/init.lua
+spider.set("scroll.step", 120)
+spider.set("tabs.position", "bottom")
+spider.set("javascript", false, { host = "annoying-site.com" })
+spider.search_engine("w", "https://en.wikipedia.org/wiki/Special:Search?search=%s")</code></pre>
+      <p>Settings made here apply while init.lua is loaded and aren't written into your config file. Delete a line
+        and the setting really goes away. If something goes wrong, the error shows up briefly at the bottom and stays
+        in <code>:messages</code>.</p>
+      <p>To try a line without editing files, run it directly: <code>:lua spider.flash("hello")</code>.</p>
+
+      <h2 id="commands">Your own commands and keys</h2>
+      <pre><code>-- :mpv plays the current page in mpv
+spider.command("mpv", function(arg, count, tab)
+  spider.spawn({ "mpv", tab:url() })
+end, { help = "Play this page in mpv." })
+
+-- keys can run commands or Lua directly
+spider.bind(", m", "mpv")
+spider.bind(", d", function() spider.cmd("open -t https://news.ycombinator.com") end,
+            { help = "Hacker News in a new tab." })
+
+-- in caret mode, ctrl-y copies the selection
+spider.bind("ctrl-y", "caret-yank", { mode = "caret" })</code></pre>
+      <p>Your commands show up in the <kbd>:</kbd> list with their help text, just like built-in ones. Your keys show
+        up under <kbd>?</kbd>.</p>
+
+      <h2 id="events">Reacting to what happens</h2>
+      <p><code>spider.on</code> runs your function when something happens: a page finishes loading, you switch tabs,
+        a download completes.</p>
+      <pre><code>-- a narrower, easier-to-read old Reddit
+spider.on("load_finished", function(tab, url)
+  if url:find("old%.reddit%.com") then
+    tab:js("document.body.style.maxWidth = '60em'")
+  end
+end)
+
+-- never open certain sites (returning false cancels)
+spider.on("navigate", function(tab, url)
+  if url:find("doubleclick%.net") then return false end
+end)
+
+-- a desktop notification when a download is done
+spider.on("download_finished", function(_, path, name)
+  spider.notify("Download finished", name)
+end)
+
+-- always say no to notification requests
+spider.on("permission_request", function(tab, origin, what)
+  if what:find("notifications") then return false end
+end)</code></pre>
+      <p>The full list of events is in the <a href="#reference">reference</a>.</p>
+
+      <h2 id="themes">Themes</h2>
+      <p><code>spider.theme</code> sets many colors at once. Keep a theme in its own file, say
+        <code>~/.config/spider/lua/gruvbox.lua</code>, and load it with <code>require</code>:</p>
+      <pre><code>-- ~/.config/spider/lua/gruvbox.lua
+spider.theme{
+  tabs = {
+    bg = "#1d2021", fg = "#a89984",
+    selected = { bg = "#3c3836", fg = "#fbf1c7" },
+    hover = { bg = "#282828" },
+  },
+  statusbar = {
+    bg = { normal = "#1d2021", insert = "#427b58", caret = "#8f3f71" },
+    fg = "#ebdbb2",
+  },
+  hints = { bg = "#fabd2f", fg = "#1d2021" },
+  panel = { bg = "#1d2021", fg = "#ebdbb2" },
+  fonts = { path = "~/.local/share/fonts/Iosevka.ttf", size = 14 },
+}
+
+-- in init.lua
+require("gruvbox")</code></pre>
+      <p>Run <code>:set colors.</code> to see every color you can change.</p>
+
+      <h2 id="segments">Status line pieces</h2>
+      <p>Add your own piece to the status line, then list it in <code>statusbar.left</code> or
+        <code>statusbar.right</code>:</p>
+      <pre><code>-- how many tabs are private
+spider.segment("private-count", function()
+  local n = 0
+  for _, t in ipairs(spider.tabs()) do
+    if t:private() then n = n + 1 end
+  end
+  if n == 0 then return "" end
+  return { text = n .. " private", bg = "#3b1f4a" }
+end, { events = { "tab_created", "tab_closed" } })
+
+spider.set("statusbar.right", "private-count index")</code></pre>
+      <p>A piece is only recalculated when one of its <code>events</code> happens (by default: page loads and tab
+        changes), or every <code>refresh_ms</code> milliseconds if you ask for that, so it never slows spider down.
+        Change how tabs are labelled the same way: <code>spider.tab_title = function(tab, title) return tab:index()
+        .. " " .. title end</code>.</p>
+
+      <h2 id="ui">Asking questions and showing lists</h2>
+      <pre><code>-- pick from a list; typing filters it
+spider.pick({ "Wikipedia", "Arch Wiki", "MDN" }, function(choice)
+  if choice then spider.flash("you picked " .. choice) end
+end, { title = "site" })
+
+-- ask for text
+spider.prompt("Note:", function(text)
+  if text then spider.flash("saved: " .. text) end
+end)
+
+-- yes or no
+spider.confirm("Close all other tabs?", function(yes)
+  if yes then spider.cmd("tab-only") end
+end)</code></pre>
+      <p>For something that stays open, like a list of tabs you can act on, use a panel:</p>
+      <pre><code>spider.command("tabs", function()
+  local function lines()
+    local out = {}
+    for i, t in ipairs(spider.tabs()) do out[i] = i .. "  " .. t:title() end
+    return out
+  end
+  local panel
+  panel = spider.panel{
+    title = "tabs",
+    lines = lines,
+    on_select = function(i) spider.tabs()[i]:select(); panel:close() end,
+    on_key = function(key, i)          -- x closes the highlighted tab
+      if key == "x" and i > 0 then
+        spider.tabs()[i]:close()
+        spider.after(100, function() panel:update() end)
+        return true
+      end
+    end,
+  }
+end, { help = "List tabs in a panel." })</code></pre>
+      <p>In a panel, <kbd>j</kbd>/<kbd>k</kbd> move, <kbd>Enter</kbd> picks, <kbd>Esc</kbd> closes, and every other key
+        goes to your <code>on_key</code>.</p>
+
+      <h2 id="modes">Modes of your own</h2>
+      <p>A mode is a set of keys that only works while you're in it, like a temporary keyboard layout:</p>
+      <pre><code>-- , z enters zoom mode: + and - zoom, Esc leaves
+spider.mode_define("zoom", { label = "Z", color = "#5c3d1f" })
+spider.bind("+", "zoom 1", { mode = "zoom" })
+spider.bind("-", "zoom -1", { mode = "zoom" })
+spider.bind(", z", "mode zoom")</code></pre>
+      <p>The status line shows the mode's label in its color. Keys your mode doesn't use are ignored, unless you
+        define it with <code>passthrough = true</code>; then they go to the page.</p>
+
+      <h2 id="pages">Working with pages</h2>
+      <p><code>tab:js</code> runs JavaScript in a page. <code>tab:eval</code> does the same and gives you the result:</p>
+      <pre><code>-- pick any link on the page from a filterable list
+spider.command("links", function(_, _, tab)
+  tab:eval("[...document.links].map(a => ({label: a.textContent.trim() || a.href, value: a.href}))",
+    function(links, err)
+      if not links then return spider.flash(err) end
+      spider.pick(links, function(url) if url then tab:open(url) end end, { title = "link" })
+    end)
+end, { help = "Pick a link on this page." })</code></pre>
+      <p>Results that take a while (anything returning a Promise) are waited for. If the page can't answer, your
+        function gets <code>nil</code> and the reason.</p>
+
+      <h2 id="programs">Running other programs</h2>
+      <pre><code>-- pull your notes and tell me how it went
+spider.spawn({ "git", "-C", os.getenv("HOME") .. "/notes", "pull" }, {
+  on_exit = function(code, output, errors)
+    spider.notify("notes", code == 0 and output or errors)
+  end,
+})</code></pre>
+      <p>From the command line, <code>:spawn mpv {url}</code> does the simple version, and <code>:spawn -o ls</code> shows
+        a program's output in a panel.</p>
+
+      <h2 id="userscripts">Userscripts (qutebrowser compatible)</h2>
+      <p>Userscripts are small programs, in any language, that get information about the current page and can send
+        commands back. spider runs them the way qutebrowser does, so existing qutebrowser userscripts work, such as the
+        <code>pass</code> password manager integration.</p>
+      <p>Put the script in <code>~/.config/spider/userscripts-bin/</code> (qutebrowser's userscript folder is checked
+        too), make it executable, and run it with <code>:spawn -u NAME</code>. It gets the page address in
+        <code>$QUTE_URL</code>, the title in <code>$QUTE_TITLE</code>, the selected text, the page's HTML and text as
+        files, and more. Every line it writes to <code>$QUTE_FIFO</code> runs as a spider command:</p>
+      <pre><code>#!/bin/sh
+# ~/.config/spider/userscripts-bin/archive
+echo "open -t https://web.archive.org/web/$QUTE_URL" &gt;&gt; "$QUTE_FIFO"</code></pre>
+      <pre><code>:bind -s ", a" spawn -u archive</code></pre>
+
+      <h2 id="plugins">Plugins</h2>
+      <p>A plugin is a Lua file in <code>~/.config/spider/plugins/</code>, either <code>name.lua</code> or a folder
+        <code>name/</code> with an <code>init.lua</code> inside. spider loads them all after your init.lua. One broken plugin
+        doesn't stop the others, and its errors are labelled with its name in <code>:messages</code>.
+        <code>:plugins</code> lists what's loaded.</p>
+      <p>Plugins can have their own settings that work with <code>:set</code>, and somewhere to keep data between
+        restarts:</p>
+      <pre><code>-- ~/.config/spider/plugins/readlater.lua
+local list = spider.storage()            -- kept between restarts
+spider.setting("plugins.readlater.notify", {
+  type = "bool", default = true, help = "Notify when a page is saved.",
+})
+
+spider.command("readlater", function(_, _, tab)
+  table.insert(list, { url = tab:url(), title = tab:title() })
+  if spider.get("plugins.readlater.notify") then
+    spider.notify("Saved for later", tab:title())
+  end
+end, { help = "Save this page for later." })
+
+spider.command("readlater-open", function()
+  local items = {}
+  for i, e in ipairs(list) do items[i] = { label = e.title, value = i } end
+  spider.pick(items, function(i)
+    if i then spider.open(table.remove(list, i).url, { target = "tab" }) end
+  end, { title = "read later" })
+end, { help = "Open a saved page." })</code></pre>
+      <p>To share a plugin, share the file. To turn one off without deleting it:
+        <code>:set plugins.disabled readlater</code>.</p>
+
+      <h2 id="reference">Reference</h2>
+      <h3>Settings, keys and commands</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><td><code>spider.set(name, value, {host=, save=})</code></td><td>Change a setting (<code>save = true</code> writes it to your config file)</td></tr>
+          <tr><td><code>spider.get(name[, host])</code></td><td>Read a setting</td></tr>
+          <tr><td><code>spider.setting(name, {type=, default=, choices=, min=, max=, per_host=, help=})</code></td><td>Add a setting for your plugin</td></tr>
+          <tr><td><code>spider.bind(keys, command_or_function, {mode=, help=})</code></td><td>Bind a key; <code>spider.unbind(keys)</code> removes it</td></tr>
+          <tr><td><code>spider.command(name, function(arg, count, tab), {help=})</code></td><td>Add a command</td></tr>
+          <tr><td><code>spider.cmd(text)</code></td><td>Run any command, as if typed after <kbd>:</kbd></td></tr>
+          <tr><td><code>spider.completion(command, function(text))</code></td><td>Suggestions for your command's argument</td></tr>
+          <tr><td><code>spider.mode_define(name, {...})</code>, <code>spider.mode_enter(name)</code></td><td>Modes of your own</td></tr>
+          <tr><td><code>spider.theme{...}</code></td><td>Many colors at once</td></tr>
+          <tr><td><code>spider.search_engine(name, url, {suggest=})</code></td><td>Add a search shortcut</td></tr>
+          <tr><td><code>spider.rule{match=, action=, to=}</code></td><td>Block or redirect requests (like <a href="../configuring/#rules">rule lines</a>)</td></tr>
+        </table>
+      </div>
+
+      <h3>Tabs</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><td><code>spider.tabs()</code>, <code>spider.current_tab()</code></td><td>All tabs, the current tab</td></tr>
+          <tr><td><code>spider.open(url, {target = "tab" | "background" | "private"})</code></td><td>Open a page</td></tr>
+          <tr><td><code>tab:url()</code>, <code>tab:title()</code>, <code>tab:index()</code>, <code>tab:private()</code>, <code>tab:loading()</code></td><td>About a tab</td></tr>
+          <tr><td><code>tab:open(url)</code>, <code>tab:back()</code>, <code>tab:forward()</code>, <code>tab:reload()</code>, <code>tab:zoom(n)</code></td><td>Navigate</td></tr>
+          <tr><td><code>tab:select()</code>, <code>tab:close()</code>, <code>tab:set_color{bg=, fg=}</code></td><td>Manage it</td></tr>
+          <tr><td><code>tab:js(code)</code>, <code>tab:eval(code, function(value, err))</code></td><td>Run JavaScript in the page</td></tr>
+        </table>
+      </div>
+
+      <h3>Interface</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><td><code>spider.flash(text)</code></td><td>Show a short message in the status line</td></tr>
+          <tr><td><code>spider.notify(title, body)</code></td><td>Desktop notification</td></tr>
+          <tr><td><code>spider.pick</code>, <code>spider.prompt</code>, <code>spider.confirm</code></td><td>Ask the user</td></tr>
+          <tr><td><code>spider.panel{...}</code></td><td>A list that stays open</td></tr>
+          <tr><td><code>spider.segment(name, function(tab), {events=, refresh_ms=})</code></td><td>A status line piece</td></tr>
+          <tr><td><code>spider.url_source(name, function(text))</code></td><td>Extra suggestions in the open prompt</td></tr>
+          <tr><td><code>spider.menu_item(label, function(tab, info), {when=})</code></td><td>An entry in the right-click menu</td></tr>
+          <tr><td><code>spider.remove_menu_item(id)</code></td><td>Take it away again</td></tr>
+          <tr><td><code>spider.statusline</code>, <code>spider.tab_title</code></td><td>Functions that format the status line and tab titles</td></tr>
+        </table>
+      </div>
+
+      <p>Right-click menu entries show everywhere unless you say where with <code>when</code>: any of
+        <code>link</code>, <code>image</code>, <code>video</code>, <code>audio</code>, <code>media</code>,
+        <code>selection</code>, <code>editable</code> and <code>page</code>. The function gets the tab and what was
+        clicked: <code>info.link</code>, <code>info.src</code>, <code>info.media</code>, <code>info.selection</code>,
+        <code>info.page</code> and <code>info.editable</code>.</p>
+      <pre><code>-- look up a picture with a reverse image search
+spider.menu_item("Search for this image", function(tab, info)
+  spider.cmd("open -t https://lens.google.com/uploadbyurl?url=" .. info.src)
+end, { when = { "image" } })</code></pre>
+
+      <h3>Everything else</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><td><code>spider.spawn(command, {on_exit=, stdin=})</code></td><td>Run a program</td></tr>
+          <tr><td><code>spider.after(ms, function)</code>, <code>spider.timer(ms, function, {repeat=true})</code></td><td>Run something later, or regularly</td></tr>
+          <tr><td><code>spider.storage()</code></td><td>A table that's kept between restarts</td></tr>
+          <tr><td><code>spider.clipboard.get()</code>, <code>spider.clipboard.set(text)</code></td><td>The clipboard</td></tr>
+          <tr><td><code>spider.json.encode</code>, <code>spider.json.decode</code></td><td>JSON</td></tr>
+          <tr><td><code>spider.mode()</code></td><td>The current mode</td></tr>
+        </table>
+      </div>
+
+      <h3>Events</h3>
+      <p>Use with <code>spider.on(event, function)</code>. Where a return value matters, it's noted.</p>
+      <div class="table-wrap">
+        <table>
+          <tr><td><code>startup</code>, <code>quit</code></td><td>spider started, or is about to quit</td></tr>
+          <tr><td><code>load_started</code>, <code>load_finished</code> <i>(tab, url)</i></td><td>A page starts or finishes loading</td></tr>
+          <tr><td><code>url_changed</code>, <code>title_changed</code> <i>(tab, text)</i></td><td>A tab's address or title changed</td></tr>
+          <tr><td><code>tab_created</code>, <code>tab_closed</code>, <code>tab_selected</code> <i>(tab)</i></td><td>Tabs come and go</td></tr>
+          <tr><td><code>mode_changed</code> <i>(tab, new, old)</i></td><td>You switched modes</td></tr>
+          <tr><td><code>key</code> <i>(tab, key, mode)</i></td><td>A key was pressed. Return <code>true</code> to stop it</td></tr>
+          <tr><td><code>navigate</code> <i>(tab, url)</i></td><td>A page is about to open. Return <code>false</code> to stop it</td></tr>
+          <tr><td><code>popup</code> <i>(tab, url)</i></td><td>A site opens a new window. Return <code>false</code> to block it</td></tr>
+          <tr><td><code>download_started</code> <i>(_, url, path)</i></td><td>Return <code>false</code> to cancel, or a path to save somewhere else</td></tr>
+          <tr><td><code>download_finished</code> <i>(_, path, name)</i></td><td>A download is done</td></tr>
+          <tr><td><code>permission_request</code> <i>(tab, site, what)</i></td><td>A site wants your camera, location… Return <code>true</code> or <code>false</code> to answer for the user</td></tr>
+          <tr><td><code>hint_followed</code> <i>(tab, kind, url)</i></td><td>A link was picked with hints</td></tr>
+          <tr><td><code>setting_changed</code> <i>(_, name)</i></td><td>A setting changed</td></tr>
+        </table>
+      </div>
+
+      <footer>
+        spider is free software: <a href="https://github.com/avitldgotlocked/spider">source code on GitHub</a>
+      </footer>
+
+    </div>
+  </body>
+</html>

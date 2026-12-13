@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Configuring spider</title>
+    <link rel="icon" href="../static/img/logo.png">
+    <link rel="stylesheet" href="../static/css/style.css">
+  </head>
+  <body>
+    <div class="page">
+
+      <header>
+        <a class="brand" href="../"><img src="../static/img/logo.png" alt="">spider</a>
+        <nav>
+          <a href="../">Home</a>
+          <a href="../install/">Install</a>
+          <a href="../usage/">Using</a>
+          <a href="../configuring/" aria-current="page">Configuring</a>
+          <a href="../extending/">Extending</a>
+        </nav>
+      </header>
+
+      <h1>Configuring spider</h1>
+      <p class="lead">You can change almost everything from inside spider with <code>:set</code>, and it remembers your
+        choices. No restart needed for most settings.</p>
+
+      <div class="toc">
+        <ul>
+          <li><a href="#set">Changing settings</a></li>
+          <li><a href="#everyday">Everyday settings</a></li>
+          <li><a href="#sites">Settings for one site</a></li>
+          <li><a href="#keys">Keys</a></li>
+          <li><a href="#search">Search engines and suggestions</a></li>
+          <li><a href="#privacy">Privacy and ad blocking</a></li>
+          <li><a href="#look">Look and feel</a></li>
+          <li><a href="#rules">Redirecting and blocking sites</a></li>
+          <li><a href="#pages">Your own styles and scripts for pages</a></li>
+          <li><a href="#files">Where things are kept</a></li>
+        </ul>
+      </div>
+
+      <h2 id="set">Changing settings</h2>
+      <pre><code>:set                    show every setting and its value
+:set scroll.step        show one setting
+:set scroll.step 120    change it</code></pre>
+      <p>While you type after <code>:set</code>, spider lists matching settings with their current values. Changes take
+        effect right away and are saved to <code>~/.config/spider/config</code>, a plain text file with one setting per
+        line. You can edit that file by hand too (<code>:config-edit config</code> opens it), then run
+        <code>:config-source</code> to reload it.</p>
+
+      <h2 id="everyday">Everyday settings</h2>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Setting</th><th>What it changes</th></tr>
+          <tr><td><code>home</code></td><td>The page <code>:home</code> and new empty tabs open</td></tr>
+          <tr><td><code>session.restore</code></td><td><code>true</code>: offer to bring back your tabs on startup</td></tr>
+          <tr><td><code>scroll.step</code></td><td>How far <kbd>j</kbd> and <kbd>k</kbd> scroll (pixels, default 70)</td></tr>
+          <tr><td><code>zoom</code></td><td>Default page zoom, e.g. <code>1.25</code></td></tr>
+          <tr><td><code>color-scheme</code></td><td><code>dark</code>, <code>light</code> or <code>system</code>: which look sites with a dark mode use</td></tr>
+          <tr><td><code>editor</code></td><td>The editor <kbd>Ctrl</kbd>+<kbd>e</kbd> opens, e.g. <code>nvim</code> or <code>gedit</code></td></tr>
+          <tr><td><code>downloads.dir</code></td><td>Where downloads go (default: your Downloads folder)</td></tr>
+          <tr><td><code>downloads.prompt</code></td><td><code>true</code>: ask where to save each download</td></tr>
+          <tr><td><code>tabs.open-next</code></td><td><code>true</code>: new tabs open next to the current one instead of at the end</td></tr>
+          <tr><td><code>spellcheck</code></td><td>Languages to check while you type, e.g. <code>en-US,de</code></td></tr>
+          <tr><td><code>hints.chars</code></td><td>Letters used for link labels (default <code>asdfghjkl</code>)</td></tr>
+          <tr><td><code>ui.scale</code></td><td>Size of everything on high-resolution screens (<code>0</code> = automatic)</td></tr>
+        </table>
+      </div>
+
+      <h2 id="sites">Settings for one site</h2>
+      <p>Some settings can be different on particular sites. Put the site before the value:</p>
+      <pre><code>:set zoom example.com 1.5
+:set javascript annoying-site.com off
+:set images slow-site.com off
+:set user-agent picky-site.com Mozilla/5.0 (X11; Linux x86_64) Firefox/140.0</code></pre>
+      <p>A site setting also applies to its subdomains, so <code>example.com</code> covers <code>www.example.com</code>.</p>
+
+      <h2 id="keys">Keys</h2>
+      <p>Give any key a new job with <code>:bind</code>. Add <code>-s</code> to keep it after a restart:</p>
+      <pre><code>:bind -s v caret                 start selecting text with v
+:bind -s "z z" tab-pin           keys pressed one after another go in quotes
+:bind -s ctrl-v passthrough
+:unbind -s w                     w no longer closes tabs</code></pre>
+      <p>Anything you can type after <kbd>:</kbd> can be bound, including commands with arguments, like
+        <code>:bind -s ", g" open https://github.com</code>. In a command, <code>{url}</code> and <code>{title}</code> stand for the
+        current page.</p>
+      <p>Saved bindings are lines in your config file, so you can also write them there directly:</p>
+      <pre><code>bind v caret
+bind "z z" tab-pin
+unbind w</code></pre>
+      <p>If a key also starts a longer binding (say you bind <code>g t</code> while <kbd>g</kbd> already jumps to the top),
+        set <code>:set keys.timeout 500</code>. Then <kbd>g</kbd> on its own still works after half a second.</p>
+
+      <h2 id="search">Search engines and suggestions</h2>
+      <p>By default spider searches with DuckDuckGo. To use another engine for everything:</p>
+      <pre><code>:set search.url https://www.startpage.com/do/search?q=%s</code></pre>
+      <p><code>%s</code> is where your search words go. Add shortcuts for the sites you search often by putting
+        <code>search.engine</code> lines in your config file:</p>
+      <pre><code>search.engine w https://en.wikipedia.org/wiki/Special:Search?search=%s
+search.engine yt https://www.youtube.com/results?search_query=%s
+search.engine aw https://wiki.archlinux.org/index.php?search=%s</code></pre>
+      <p>Now <code>w spiders</code> in the open prompt searches Wikipedia. To use one of them for all plain searches,
+        <code>:set search.default w</code>.</p>
+      <h3>Suggestions as you type</h3>
+      <p>spider can show search suggestions while you type in the open prompt. They're off by default, because every
+        keystroke is sent to the search engine. To turn them on:</p>
+      <pre><code>:set completion.suggestions true</code></pre>
+      <p>This works with DuckDuckGo and Google out of the box. For another engine, add its suggestion address as a
+        third word on its <code>search.engine</code> line.</p>
+
+      <h2 id="privacy">Privacy and ad blocking</h2>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Setting / command</th><th>What it does</th></tr>
+          <tr><td><code>adblock</code></td><td><code>false</code> turns ad and tracker blocking off everywhere</td></tr>
+          <tr><td><code>:adblock-allow</code></td><td>Turns blocking off for the site you're on (add <code>-s</code> to remember it)</td></tr>
+          <tr><td><code>:adblock-update</code></td><td>Fetches the latest filter lists now (spider also does this by itself)</td></tr>
+          <tr><td><code>adblock.lists</code></td><td>Which filter lists to use. Add your own as <code>name=address</code> or a file on disk</td></tr>
+          <tr><td><code>cookies</code></td><td><code>accept</code>, <code>no-third-party</code> (blocks most tracking cookies) or <code>never</code></td></tr>
+          <tr><td><code>javascript</code>, <code>images</code></td><td>Turn scripts or images off, everywhere or <a href="#sites">per site</a></td></tr>
+          <tr><td><code>proxy</code></td><td>Send traffic through a proxy, e.g. <code>socks5://127.0.0.1:9050</code> for Tor (needs a restart)</td></tr>
+        </table>
+      </div>
+      <p>When a site asks for your location, camera or notifications, spider asks you first.</p>
+
+      <h2 id="look">Look and feel</h2>
+      <h3>Colors</h3>
+      <p>Every color is a setting starting with <code>colors.</code>. Type <code>:set colors.</code> to see them all:</p>
+      <pre><code>:set colors.tabs.selected.bg #3c3836
+:set colors.statusbar.bg.insert #427b58
+:set colors.hints.bg #fabd2f
+:set colors.menu.selected.bg #504945</code></pre>
+      <p>Colors are written as <code>#rgb</code>, <code>#rrggbb</code> or <code>#rrggbbaa</code> (with transparency). For a whole
+        theme at once, see <a href="../extending/#themes">themes</a>.</p>
+
+      <h3>The tab bar</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><td><code>tabs.position</code></td><td><code>top</code>, <code>bottom</code> or <code>hidden</code></td></tr>
+          <tr><td><code>tabs.show</code></td><td><code>multiple</code>: hide the tab bar while only one tab is open</td></tr>
+          <tr><td><code>tabs.favicons</code></td><td>Show site icons (default <code>true</code>)</td></tr>
+          <tr><td><code>tabs.min-width</code>, <code>tabs.max-width</code></td><td>How narrow or wide tabs can get. When they don't all fit, the tab bar scrolls</td></tr>
+          <tr><td><code>tabs.title-format</code></td><td>What a tab shows, e.g. <code>{index}: {title}</code> or <code>{host}</code></td></tr>
+          <tr><td><code>tabs.indicator</code></td><td><code>bar</code>: underline tabs that are still loading</td></tr>
+          <tr><td><code>tabs.height</code></td><td>Height of the tab bar</td></tr>
+        </table>
+      </div>
+
+      <h3>The status line</h3>
+      <p>Choose what the status line shows, and in which order, with <code>statusbar.left</code> and
+        <code>statusbar.right</code>:</p>
+      <pre><code>:set statusbar.left mode keys url
+:set statusbar.right scroll progress clock index</code></pre>
+      <div class="table-wrap">
+        <table>
+          <tr><td><code>mode</code></td><td><code>N</code>, <code>I</code> and so on</td></tr>
+          <tr><td><code>keys</code></td><td>Keys you've typed so far</td></tr>
+          <tr><td><code>url</code></td><td>The page address, the link under the mouse, or a message</td></tr>
+          <tr><td><code>title</code></td><td>The page title</td></tr>
+          <tr><td><code>progress</code></td><td>Loading percentage</td></tr>
+          <tr><td><code>scroll</code></td><td>Where you are on the page: <code>top</code>, <code>bot</code>, <code>42%</code></td></tr>
+          <tr><td><code>zoom</code></td><td>The zoom level, when it isn't 100%</td></tr>
+          <tr><td><code>clock</code></td><td>The time</td></tr>
+          <tr><td><code>index</code></td><td>Which tab you're on: <code>3/7</code></td></tr>
+          <tr><td><code>private</code></td><td>"private" in private tabs</td></tr>
+        </table>
+      </div>
+      <p>Each part can have its own color: <code>:set colors.statusbar.segment.clock.fg #aaaaaa</code>. With a little Lua
+        you can <a href="../extending/#segments">add your own</a>.</p>
+
+      <h3>Fonts</h3>
+      <pre><code>:set fonts.path ~/.local/share/fonts/Iosevka.ttf
+:set fonts.size 14
+:set fonts.tabs ~/.local/share/fonts/Inter.ttf:13   a different font just for tabs
+:set fonts.hints Iosevka                            font for link labels</code></pre>
+      <p><code>fonts.statusbar</code> and <code>fonts.panel</code> work like <code>fonts.tabs</code>.</p>
+
+      <h2 id="rules">Redirecting and blocking sites</h2>
+      <p>Rules change requests before they leave your computer. Put them in your config file:</p>
+      <pre><code># always use old Reddit
+rule redirect ||www.reddit.com^ https://old.reddit.com{path}{query}
+
+# never load anything from this tracker
+rule block ||tracker.example^
+
+# block only images from a slow site
+rule block ||images.example.com^ image
+
+# ask sites not to track you
+rule header ||example.com^ DNT 1</code></pre>
+      <p><code>||example.com^</code> means "example.com and its subdomains". <code>:rules</code> shows your rules and
+        how often each one has kicked in.</p>
+
+      <h2 id="pages">Your own styles and scripts for pages</h2>
+      <p>Files you put here are added to every page:</p>
+      <ul>
+        <li><code>~/.config/spider/styles/*.css</code>: your own styles, for example a larger font on a site that's
+          hard to read.</li>
+        <li><code>~/.config/spider/userscripts/*.js</code>: scripts that run on pages. Limit one to certain sites with a
+          <code>// @match https://example.com/*</code> line at the top.</li>
+      </ul>
+
+      <h2 id="files">Where things are kept</h2>
+      <div class="table-wrap">
+        <table>
+          <tr><td><code>~/.config/spider/config</code></td><td>Your settings, keys, search engines and rules</td></tr>
+          <tr><td><code>~/.config/spider/init.lua</code></td><td>Your Lua configuration (see <a href="../extending/">Extending</a>)</td></tr>
+          <tr><td><code>~/.config/spider/plugins/</code></td><td>Plugins</td></tr>
+          <tr><td><code>~/.local/share/spider/state/</code></td><td>History, bookmarks, quick marks, your saved session</td></tr>
+          <tr><td><code>~/.cache/spider/</code></td><td>Cookies and the page cache</td></tr>
+        </table>
+      </div>
+      <p>Saved passwords live in your system keyring (GNOME Keyring or KWallet). Private tabs leave nothing
+        behind in any of these.</p>
+
+      <p>Next: <a href="../extending/">extend spider with Lua</a>.</p>
+
+      <footer>
+        spider is free software: <a href="https://github.com/avitldgotlocked/spider">source code on GitHub</a>
+      </footer>
+
+    </div>
+  </body>
+</html>

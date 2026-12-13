@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>spider - a keyboard-driven web browser</title>
+    <meta name="description" content="spider is a small, fast web browser you drive from the keyboard.">
+    <link rel="icon" href="static/img/logo.png">
+    <link rel="stylesheet" href="static/css/style.css">
+  </head>
+  <body>
+    <div class="page">
+
+      <header>
+        <a class="brand" href="./"><img src="static/img/logo.png" alt="">spider</a>
+        <nav>
+          <a href="./" aria-current="page">Home</a>
+          <a href="install/">Install</a>
+          <a href="usage/">Using</a>
+          <a href="configuring/">Configuring</a>
+          <a href="extending/">Extending</a>
+        </nav>
+      </header>
+
+      <h1>A web browser you drive from the keyboard</h1>
+      <p class="lead">spider stays out of your way: tabs, status bar, and the page. Inspired by dwb and qutebrowser</p>
+
+      <img class="screenshot" src="static/img/screenshot.png" width="1346" height="721"
+        alt="spider showing the DuckDuckGo home page, with a single tab at the top and the status line at the bottom">
+      <p class="caption">That's the whole interface. The page gets the rest of the screen.</p>
+
+      <h2>Why spider?</h2>
+
+      <ul class="features">
+        <li><strong>Browse without reaching for the mouse.</strong>
+          Scroll with <kbd>j</kbd> and <kbd>k</kbd>, go back with <kbd>H</kbd>. Press <kbd>f</kbd> and every link on the page
+          gets a short label: type it and you're there. If you've used Vim or qutebrowser, you'll feel at home in
+          minutes.</li>
+        <li><strong>Ads and trackers blocked out of the box.</strong>
+          spider uses the same filter lists as uBlock Origin, and it starts working before you change a single
+          setting. If a site breaks, turn blocking off for just that site.</li>
+        <li><strong>Fast and familiar under the hood.</strong>
+          Pages are rendered by Chromium, so sites look and work the way they do everywhere else.</li>
+        <li><strong>Private tabs when you want them.</strong>
+          Open any page in a private tab. Nothing from it ends up in your history, and its cookies vanish when you
+          close it.</li>
+        <li><strong>Search the way you think.</strong>
+          Type words instead of an address and spider searches for them. Set up shortcuts like <code>w spiders</code> for
+          Wikipedia, and get suggestions as you type if you'd like them.</li>
+        <li><strong>Remembers what matters.</strong>
+          Your tabs come back after a restart. Bookmarks, quick marks for your favourite sites and a history you can
+          search all live in the address prompt.</li>
+        <li><strong>Passwords, kept safe.</strong>
+          spider offers to save logins in your system keyring and fills them in with a single key.</li>
+        <li><strong>Write in your own editor.</strong>
+          Long comment or email? Press <kbd>Ctrl</kbd>+<kbd>e</kbd> in a text field to finish it in Vim, Emacs or whatever
+          you prefer.</li>
+        <li><strong>Make it yours.</strong>
+          Change any key, color or font. Move the tab bar, pick what the status line shows, add your own commands, or
+          write small plugins in Lua. Your old qutebrowser scripts, like password manager helpers, work too.</li>
+      </ul>
+
+      <h2>Try it</h2>
+      <p>spider runs on Linux. <a href="install/">Install it</a>, start it, and press <kbd>?</kbd> for the list of keys. The
+        <a href="usage/">guide to using spider</a> walks you through the rest.</p>
+
+      <footer>
+        spider is free software: <a href="https://github.com/avitldgotlocked/spider">source code on GitHub</a>
+      </footer>
+
+    </div>
+  </body>
+</html>

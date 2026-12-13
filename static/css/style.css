@@ -1,0 +1,285 @@
+:root {
+  --desk: #10131a;
+  --paper: #181c25;
+  --inset: #12151c;
+  --raised: #232a37;
+  --ink: #dde2ea;
+  --muted: #8e97a7;
+  --strong-rule: #4f586b;
+  --rule: #363e4e;
+  --light-rule: #282e3a;
+  --link: #e6b964;
+  --link-visited: #c4997c;
+  --link-active: #ff8f7a;
+  --focus: #e6b964;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  padding: 1.5rem 0.75rem;
+  background: var(--desk);
+  color: var(--ink);
+  font: 14px/1.55 Verdana, Geneva, "DejaVu Sans", Tahoma, sans-serif;
+}
+
+.page {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1rem 1.6rem 1.4rem;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  box-shadow: 0 0 0 1px #0a0c11, 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+header {
+  padding-bottom: 0.6rem;
+  border-bottom: 2px solid var(--strong-rule);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--ink);
+  text-decoration: none;
+  font-family: "DejaVu Sans Mono", "Courier New", monospace;
+  font-size: 1.9rem;
+  font-weight: bold;
+}
+
+.brand:visited {
+  color: var(--ink);
+}
+
+.brand img {
+  width: 48px;
+  height: 48px;
+}
+
+nav {
+  margin-top: 0.5rem;
+  font-size: 0.95rem;
+}
+
+nav a {
+  margin-right: 0.35rem;
+  white-space: nowrap;
+}
+
+nav a::before,
+nav a::after {
+  display: inline-block;
+  color: var(--muted);
+  font-weight: normal;
+}
+
+nav a::before {
+  content: "[";
+  padding-right: 0.3em;
+}
+
+nav a::after {
+  content: "]";
+  padding-left: 0.3em;
+}
+
+nav a[aria-current="page"] {
+  color: var(--ink);
+  font-weight: bold;
+  text-decoration: none;
+}
+
+h1,
+h2,
+h3 {
+  font-family: Georgia, "Times New Roman", "DejaVu Serif", serif;
+  font-weight: bold;
+  line-height: 1.25;
+}
+
+h1 {
+  font-size: 1.75rem;
+  margin: 1.2rem 0 0.4rem;
+}
+
+h2 {
+  font-size: 1.3rem;
+  margin: 2rem 0 0.6rem;
+  padding-bottom: 0.15rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+h3 {
+  font-size: 1.05rem;
+  margin: 1.4rem 0 0.3rem;
+}
+
+p,
+ul,
+ol {
+  margin: 0.55rem 0;
+}
+
+li {
+  margin: 0.2rem 0;
+}
+
+a {
+  color: var(--link);
+}
+
+a:visited {
+  color: var(--link-visited);
+}
+
+a:hover {
+  color: var(--ink);
+}
+
+a:active {
+  color: var(--link-active);
+}
+
+a:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: #5a4a2a;
+  color: #fff6e6;
+}
+
+.lead {
+  font-size: 1.05rem;
+  margin-top: 0.2rem;
+}
+
+code,
+kbd,
+pre {
+  font-family: "DejaVu Sans Mono", "Courier New", Courier, monospace;
+  font-size: 0.92em;
+}
+
+code {
+  background: var(--inset);
+  border: 1px solid var(--light-rule);
+  border-radius: 2px;
+  padding: 0 0.2em;
+}
+
+kbd {
+  display: inline-block;
+  padding: 0 0.35em;
+  border: 1px solid var(--strong-rule);
+  border-bottom: 2px solid #0a0c11;
+  border-radius: 3px;
+  background: var(--raised);
+  color: var(--ink);
+  line-height: 1.35;
+}
+
+pre {
+  background: var(--inset);
+  border: 1px solid var(--rule);
+  padding: 0.6rem 0.8rem;
+  overflow-x: auto;
+  line-height: 1.4;
+}
+
+pre code {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 1em;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0.7rem 0;
+  border: 1px solid var(--rule);
+}
+
+th,
+td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid var(--light-rule);
+}
+
+th {
+  background: var(--raised);
+  font-weight: bold;
+}
+
+td:first-child {
+  white-space: nowrap;
+}
+
+.screenshot {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 1.2rem 0 0.3rem;
+  border: 1px solid var(--rule);
+}
+
+.caption {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-style: italic;
+  margin-top: 0;
+}
+
+.features {
+  padding-left: 1.3rem;
+  list-style: square;
+}
+
+.features li {
+  margin: 0.75rem 0;
+}
+
+.toc {
+  display: inline-block;
+  min-width: 18rem;
+  margin: 0.8rem 0 0.4rem;
+  padding: 0.4rem 1rem 0.5rem 0.8rem;
+  border: 1px solid var(--rule);
+  background: var(--inset);
+  font-size: 0.9rem;
+}
+
+.toc::before {
+  content: "Contents";
+  display: block;
+  font-weight: bold;
+  border-bottom: 1px solid var(--light-rule);
+  margin-bottom: 0.3rem;
+}
+
+.toc ul {
+  margin: 0;
+  padding-left: 1.3rem;
+}
+
+.toc li {
+  margin: 0.1rem 0;
+}
+
+footer {
+  margin-top: 2.4rem;
+  padding-top: 0.5rem;
+  border-top: 2px solid var(--strong-rule);
+  color: var(--muted);
+  font-size: 0.85rem;
+}

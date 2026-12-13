@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Using spider</title>
+    <link rel="icon" href="../static/img/logo.png">
+    <link rel="stylesheet" href="../static/css/style.css">
+  </head>
+  <body>
+    <div class="page">
+
+      <header>
+        <a class="brand" href="../"><img src="../static/img/logo.png" alt="">spider</a>
+        <nav>
+          <a href="../">Home</a>
+          <a href="../install/">Install</a>
+          <a href="../usage/" aria-current="page">Using</a>
+          <a href="../configuring/">Configuring</a>
+          <a href="../extending/">Extending</a>
+        </nav>
+      </header>
+
+      <h1>Using spider</h1>
+      <p class="lead">Everything in spider is a key or a short command. You only need a handful to get going.
+        Press <kbd>?</kbd> at any time to see every key.</p>
+
+      <div class="toc">
+        <ul>
+          <li><a href="#idea">The idea</a></li>
+          <li><a href="#keys">The everyday keys</a></li>
+          <li><a href="#opening">Opening pages and searching</a></li>
+          <li><a href="#links">Following links</a></li>
+          <li><a href="#tabs">Tabs and private tabs</a></li>
+          <li><a href="#saving">Bookmarks, quick marks and history</a></li>
+          <li><a href="#typing">Typing, passwords and your editor</a></li>
+          <li><a href="#menu">The right-click menu</a></li>
+          <li><a href="#more">Copying, finding, downloads and more</a></li>
+          <li><a href="#commands">Commands</a></li>
+          <li><a href="#startup">Starting spider</a></li>
+        </ul>
+      </div>
+
+      <h2 id="idea">The idea</h2>
+      <p>Most of the time your keys move you around the page instead of typing into it. That's <em>normal mode</em>,
+        shown as <code>N</code> at the bottom left. When you click into a text box, spider switches to <em>insert mode</em>
+        (<code>I</code>) so you can type, and <kbd>Esc</kbd> brings you back.</p>
+      <p>The line at the bottom is the status line. It shows the page address, which link you're pointing at,
+        messages, and the keys you've typed so far. When you press <kbd>:</kbd> or <kbd>o</kbd> it becomes a prompt.</p>
+
+      <h2 id="keys">The everyday keys</h2>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Key</th><th>What it does</th></tr>
+          <tr><td><kbd>j</kbd> <kbd>k</kbd> <kbd>h</kbd> <kbd>l</kbd></td><td>Scroll down, up, left, right (arrow keys work too)</td></tr>
+          <tr><td><kbd>Space</kbd> / <kbd>Shift</kbd>+<kbd>Space</kbd></td><td>Down / up a whole page</td></tr>
+          <tr><td><kbd>g</kbd> / <kbd>G</kbd></td><td>Jump to the top / bottom</td></tr>
+          <tr><td><kbd>H</kbd> / <kbd>L</kbd></td><td>Back / forward</td></tr>
+          <tr><td><kbd>r</kbd></td><td>Reload</td></tr>
+          <tr><td><kbd>o</kbd></td><td>Open an address or search</td></tr>
+          <tr><td><kbd>t</kbd></td><td>Open in a new tab</td></tr>
+          <tr><td><kbd>f</kbd></td><td>Follow a link (see <a href="#links">hints</a>)</td></tr>
+          <tr><td><kbd>/</kbd> then <kbd>n</kbd></td><td>Find on the page, then the next match</td></tr>
+          <tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Next / previous tab</td></tr>
+          <tr><td><kbd>w</kbd> / <kbd>u</kbd></td><td>Close the tab / bring back the last closed one</td></tr>
+          <tr><td><kbd>y</kbd></td><td>Copy the page address</td></tr>
+          <tr><td><kbd>m</kbd> / <kbd>b</kbd></td><td>Bookmark this page / open a bookmark</td></tr>
+          <tr><td><kbd>p</kbd></td><td>Fill in a saved login</td></tr>
+          <tr><td><kbd>d</kbd></td><td>Show downloads</td></tr>
+          <tr><td><kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd></td><td>Zoom in, out, reset</td></tr>
+          <tr><td><kbd>i</kbd></td><td>Start typing into the page (insert mode)</td></tr>
+          <tr><td><kbd>:</kbd></td><td>Run a command</td></tr>
+          <tr><td><kbd>?</kbd></td><td>Show all keys</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Stop loading, close whatever is open, go back to normal mode</td></tr>
+          <tr><td><kbd>Ctrl</kbd>+<kbd>q</kbd></td><td>Quit</td></tr>
+        </table>
+      </div>
+      <p>Type a number first to repeat a key: <kbd>5</kbd><kbd>j</kbd> scrolls five steps, <kbd>3</kbd><kbd>H</kbd> goes back three
+        pages.</p>
+
+      <h2 id="opening">Opening pages and searching</h2>
+      <p>Press <kbd>o</kbd> and type. An address like <code>example.com</code> opens that site; anything else is searched for
+        (DuckDuckGo by default). While you type, spider lists matching open tabs, bookmarks and pages from your
+        history. Use <kbd>Tab</kbd> or the arrow keys to pick one, then <kbd>Enter</kbd>.</p>
+      <p><kbd>t</kbd> does the same in a new tab. To open the current address for editing, run <code>:prompt-current</code>.</p>
+      <p>Search shortcuts save typing: after <code>:set search w https://en.wikipedia.org/wiki/Special:Search?search=%s</code>,
+        typing <code>w spiders</code> searches Wikipedia. See <a href="../configuring/#search">search engines</a> for more,
+        including suggestions as you type.</p>
+
+      <h2 id="links">Following links</h2>
+      <p>Press <kbd>f</kbd>. Every link, button and text box you can see gets a short label like <code>as</code> or
+        <code>dk</code>. Type the label and spider clicks it for you. Text boxes get focused so you can start typing.
+        <kbd>Esc</kbd> cancels.</p>
+      <p>Hints can do more than click. Run one of these as a command (or <a href="../configuring/#keys">give it a key</a>):</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Command</th><th>The hinted link…</th></tr>
+          <tr><td><code>:hint-tab</code></td><td>opens in a new tab</td></tr>
+          <tr><td><code>:hint-background</code></td><td>opens in a new tab behind this one</td></tr>
+          <tr><td><code>:hint-rapid</code></td><td>opens in a background tab, and hints stay up so you can pick several</td></tr>
+          <tr><td><code>:hint-private</code></td><td>opens in a private tab</td></tr>
+          <tr><td><code>:hint-yank</code></td><td>is copied</td></tr>
+          <tr><td><code>:hint-download</code></td><td>is downloaded</td></tr>
+          <tr><td><code>:hint-image</code></td><td>(an image) opens in a new tab</td></tr>
+          <tr><td><code>:hint-input</code></td><td>(a text box) gets focused</td></tr>
+        </table>
+      </div>
+
+      <h2 id="tabs">Tabs and private tabs</h2>
+      <ul>
+        <li><kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd> move between tabs. <code>:tab 3</code> jumps to the third,
+          and <code>:buffer news</code> jumps to the first tab whose title or address contains "news".</li>
+        <li><kbd>w</kbd> closes a tab, <kbd>u</kbd> brings it back.</li>
+        <li><code>:tab-pin</code> pins a tab to the front so it isn't closed by accident. <code>:tab-mute</code> silences
+          it. <code>:tab-move</code>, <code>:tab-clone</code> and <code>:tab-only</code> (close all others) do what they say.</li>
+        <li><strong>Private tabs:</strong> <code>:open -p example.com</code> or <code>:tab-private</code>. Nothing you do there
+          is added to your history or saved with your session, and its cookies are thrown away when you close the
+          last private tab.</li>
+      </ul>
+
+      <h2 id="saving">Bookmarks, quick marks and history</h2>
+      <ul>
+        <li><kbd>m</kbd> bookmarks the page, <kbd>b</kbd> lists your bookmarks. They also show up when you type in the
+          open prompt.</li>
+        <li><strong>Quick marks</strong> are bookmarks with a short name: <code>:quickmark-save n</code> on your news site,
+          then <code>:quickmark n</code> gets you back there.</li>
+        <li><code>:history</code> shows where you've been; <kbd>Enter</kbd> opens the highlighted page.</li>
+        <li>When you start spider, it offers to bring back the tabs you had open.</li>
+      </ul>
+
+      <h2 id="typing">Typing, passwords and your editor</h2>
+      <ul>
+        <li>Clicking a text box (or picking it with <kbd>f</kbd>) puts you in insert mode. Type as usual; <kbd>Esc</kbd> leaves.</li>
+        <li><strong>Your editor:</strong> in a text box, press <kbd>Ctrl</kbd>+<kbd>e</kbd>. The text opens in your editor;
+          save and close it, and the text appears in the page. Pick the editor with <code>:set editor nvim</code>.</li>
+        <li><strong>Passwords:</strong> after you log in somewhere, spider asks whether to save the login. It's kept
+          in your system keyring. Next time, press <kbd>p</kbd> on the login page to fill it in (press again to cycle
+          through several logins for the same site).</li>
+        <li><strong>Web apps that want every key:</strong> some sites (online editors, games) have their own shortcuts.
+          <code>:passthrough</code> sends every key to the page until you press <kbd>Shift</kbd>+<kbd>Esc</kbd>.</li>
+      </ul>
+
+      <h2 id="menu">The right-click menu</h2>
+      <p>spider is happiest on the keyboard, but sometimes you just want to grab the mouse. Right-click anything and
+        you get a menu that fits what you clicked:</p>
+      <ul>
+        <li><strong>A picture:</strong> open it in a new tab, save it to your downloads folder, or copy its address.
+          Videos and audio get the same.</li>
+        <li><strong>A link:</strong> open it in a new tab, a background tab or a private tab, copy its address, or
+          save what it points to.</li>
+        <li><strong>Selected text:</strong> copy it, search the web for it, or open it if it looks like an
+          address.</li>
+        <li><strong>A text box:</strong> spelling suggestions, undo and redo, cut, copy, paste, select all, or write
+          in your own editor.</li>
+        <li><strong>Anywhere else:</strong> back, forward, reload, bookmark the page, copy its address, save it as a
+          PDF or view its source.</li>
+      </ul>
+      <p>Every menu ends with <em>Inspect</em>, which opens the developer tools. Click an item to pick it, or use
+        <kbd>j</kbd>/<kbd>k</kbd> and <kbd>Enter</kbd>. <kbd>Esc</kbd>, scrolling or clicking elsewhere closes the
+        menu.</p>
+
+      <h2 id="more">Copying, finding, downloads and more</h2>
+      <ul>
+        <li><kbd>y</kbd> copies the address. <code>:yank title</code>, <code>:yank domain</code> and
+          <code>:yank markdown</code> copy other things.</li>
+        <li><strong>Selecting text without a mouse:</strong> <code>:caret</code> puts a cursor on the page. Move it with
+          <kbd>h</kbd> <kbd>j</kbd> <kbd>k</kbd> <kbd>l</kbd> (and <kbd>w</kbd>/<kbd>b</kbd> by word), press <kbd>v</kbd> to start
+          selecting and <kbd>y</kbd> to copy.</li>
+        <li><kbd>/</kbd> finds text on the page, <kbd>n</kbd> goes to the next match, <code>:find-prev</code> to the
+          previous one.</li>
+        <li><kbd>d</kbd> shows downloads. Move with <kbd>j</kbd>/<kbd>k</kbd>, <kbd>o</kbd> opens one, <kbd>d</kbd> cancels it.</li>
+        <li><strong>Marks:</strong> <code>:mark-set a</code> remembers where you are on a long page, and
+          <code>:mark-jump a</code> takes you back.</li>
+        <li><code>:print</code> saves the page as a PDF, <code>:view-source</code> shows its source, <code>:screenshot</code>
+          saves a picture of the window.</li>
+        <li><code>:open-clipboard</code> opens the address you just copied somewhere else.</li>
+      </ul>
+
+      <h2 id="commands">Commands</h2>
+      <p>Press <kbd>:</kbd> to run a command. As you type, spider lists the matching commands with a short description,
+        so you don't have to remember their names. <kbd>Tab</kbd> completes, the arrow keys walk through what you ran
+        before.</p>
+      <p>A few you'll likely use:</p>
+      <div class="table-wrap">
+        <table>
+          <tr><td><code>:set</code></td><td>Show and change settings (see <a href="../configuring/">Configuring</a>)</td></tr>
+          <tr><td><code>:bind</code></td><td>Give a key a new job</td></tr>
+          <tr><td><code>:adblock-allow</code></td><td>Turn ad blocking off for the site you're on (run it again to turn it back on)</td></tr>
+          <tr><td><code>:messages</code></td><td>Recent messages and errors</td></tr>
+          <tr><td><code>:devtools</code></td><td>Developer tools, in a tab</td></tr>
+          <tr><td><code>:quit</code></td><td>Quit (your tabs are saved)</td></tr>
+        </table>
+      </div>
+
+      <h2 id="startup">Starting spider</h2>
+      <pre><code>spider                          # your last session, or the start page
+  spider example.com notes.html   # open these
+  spider --private                # start in a private tab</code></pre>
+      <p>If spider is already running, links open as new tabs in the existing window instead of starting a second
+        browser. Make spider your default browser (see <a href="../install/">Install</a>) and links from your email or
+        chat apps land there too.</p>
+
+      <p>Next: <a href="../configuring/">make spider yours</a>.</p>
+
+      <footer>
+        spider is free software: <a href="https://github.com/avitldgotlocked/spider">source code on GitHub</a>
+      </footer>
+
+    </div>
+  </body>
+</html>
