@@ -25,13 +25,13 @@
       <p class="lead">When settings aren't enough, a few lines of Lua let you add commands, react to what you're doing,
         theme the whole browser or write plugins to share. You don't need to know Lua well; the examples below are
         meant to be copied and tweaked.</p>
-      <p>spider's Lua runs on <a href="https://sourceror.xyz/avitld/LuaKit">LuaKit</a>, a small library for embedding
-        Lua that handles plugin loading and unloading, versions and theme files. The paths below are the Linux ones; on
-        Windows, <code>~/.config/spider/</code> is <code>%LOCALAPPDATA%\spider\</code>, and userscripts can be
-        <code>.bat</code>, <code>.ps1</code> or <code>.py</code> files.</p>
+      <p>The paths below are the Linux ones. On Windows, <code>~/.config/spider/</code> is
+        <code>%LOCALAPPDATA%\spider\</code>, and userscripts can be <code>.bat</code>, <code>.ps1</code> or
+        <code>.py</code> files.</p>
 
       <div class="toc">
         <ul>
+          <li><a href="#lua">How spider runs your Lua</a></li>
           <li><a href="#start">Your init.lua</a></li>
           <li><a href="#commands">Your own commands and keys</a></li>
           <li><a href="#events">Reacting to what happens</a></li>
@@ -47,6 +47,29 @@
         </ul>
       </div>
 
+      <h2 id="lua">How spider runs your Lua</h2>
+      <p>spider's Lua runs on <a href="https://sourceror.xyz/avitld/LuaKit">LuaKit</a>, a small library for embedding
+        Lua in programs. LuaKit loads plugins with their versions and requirements, keeps each plugin's code apart,
+        unloads plugins cleanly, merges theme files and reports errors; spider adds everything under
+        <code>spider.</code>. On Linux spider uses your distribution's Lua (5.4 or 5.5); on Windows, Lua 5.5 is built
+        in.</p>
+      <p>Every time spider starts, and every time you run <code>:config-source</code>, it starts Lua fresh and
+        runs, in this order:</p>
+      <ol>
+        <li><code>settings.lua</code>, what you changed on the <a href="../configuring/#settings-page">settings
+          page</a>;</li>
+        <li>your <code>init.lua</code>;</li>
+        <li>your plugins, in alphabetical order, each one after the plugins it requires;</li>
+        <li>your theme file, if you picked one.</li>
+      </ol>
+      <p>Your init.lua and the Lua console (<code>:lua</code>) share one set of global variables. Each plugin and
+        each theme file gets its own: globals it creates stay inside it, while everything else (<code>spider</code>,
+        <code>string</code>, <code>os</code> and the globals your init.lua creates) is still there to read.
+        <code>require</code> finds modules in <code>~/.config/spider/lua/</code>, and in each plugin's own folder.</p>
+      <p>A mistake in one file never stops the rest. The error appears briefly at the bottom of the window and stays in
+        <code>:messages</code>, saying where it happened, for example <code>plugin 'readlater' init:
+        main.lua:12: ...</code> or <code>event 'load_finished', callback 3 (init.lua:40): ...</code>.</p>
+
       <h2 id="start">Your init.lua</h2>
       <p>spider runs <code>~/.config/spider/init.lua</code> every time it starts. Open it with <code>:config-edit</code>;
         when you save and close the editor, spider reloads it. You can also reload by hand with
@@ -57,7 +80,8 @@ spider.set("tabs.position", "bottom")
 spider.set("javascript", false, { host = "annoying-site.com" })
 spider.search_engine("w", "https://en.wikipedia.org/wiki/Special:Search?search=%s")</code></pre>
       <p>Settings made here apply while init.lua is loaded and aren't written into your config file. Delete a line
-        and the setting really goes away. If something goes wrong, the error shows up briefly at the bottom and stays
+        and the setting really goes away. init.lua runs after <code>settings.lua</code>, so what you set here wins over
+        the settings page. If something goes wrong, the error shows up briefly at the bottom and stays
         in <code>:messages</code>.</p>
       <p>To try a line without editing files, run it directly: <code>:lua spider.flash("hello")</code>.</p>
 
@@ -101,7 +125,18 @@ end)
 spider.on("permission_request", function(tab, origin, what)
   if what:find("notifications") then return false end
 end)</code></pre>
-      <p>The full list of events is in the <a href="#reference">reference</a>.</p>
+      <p>Any number of functions can listen to the same event; they run in the order they were added. For events
+        where answers matter, one <code>false</code> is enough to cancel, and the first text returned wins.
+        <code>spider.on</code> gives back a handle, so you can stop listening later:</p>
+      <pre><code>-- stop listening after 100 page loads
+local loads = 0
+local handle
+handle = spider.on("load_finished", function()
+  loads = loads + 1
+  if loads == 100 then spider.off(handle) end
+end)</code></pre>
+      <p><code>spider.off("load_finished")</code> removes every function listening to that event. A plugin's functions
+        are removed for you when it's unloaded. The full list of events is in the <a href="#reference">reference</a>.</p>
 
       <h2 id="themes">Themes</h2>
       <p>A theme is a Lua file in <code>~/.config/spider/themes/</code> that returns its colors and fonts. Pick one with
@@ -132,6 +167,19 @@ return {
       <p>A color you set yourself, with <code>:set</code> or in your init.lua, always wins over the theme, so you can
         theme everything and still change one color. Run <code>:set colors.</code> to see every color a theme can set.
         The <code>theme</code> setting also takes a path to a file outside the themes folder.</p>
+      <p>A theme file runs in its own environment, so it can use local variables and helper functions; only the table it
+        returns is used. When a theme is applied, the <code>theme_changed</code> event fires with its
+        <code>name</code>, and <code>spider.theme_get("tabs.bg")</code> reads any value from the current theme, base
+        included.</p>
+      <pre><code>-- ~/.config/spider/themes/mono.lua
+local bg, fg = "#101010", "#d0d0d0"
+local function bar(accent) return { bg = bg, fg = accent or fg } end
+return {
+  name = "Mono",
+  tabs = { bg = bg, fg = fg, selected = bar("#ffffff") },
+  statusbar = bar(),
+  panel = bar(),
+}</code></pre>
       <p>To set colors straight from Lua instead, <code>spider.theme{...}</code> takes the same table.</p>
 
       <h2 id="segments">Status line pieces</h2>
@@ -244,7 +292,7 @@ echo "open -t https://web.archive.org/web/$QUTE_URL" &gt;&gt; "$QUTE_FIFO"</code
         after your init.lua. One broken plugin doesn't stop the others; its error shows in <code>:plugins</code> and
         <code>:messages</code>.</p>
       <p>Plugins can have their own settings that work with <code>:set</code>, and somewhere to keep data between
-        restarts:</p>
+        restarts (<code>spider.storage()</code> is separate for each plugin):</p>
       <pre><code>-- ~/.config/spider/plugins/readlater.lua
 local list = spider.storage()            -- kept between restarts
 spider.setting("plugins.readlater.notify", {
@@ -283,9 +331,12 @@ return {
         something doesn't fit, the plugin isn't loaded and <code>:plugins</code> says why. Versions are written
         <code>1.2.3</code>; constraints can be <code>&gt;=1.2</code>, <code>&lt;2</code>, <code>^1.2</code> (1.2 up to,
         not including, 2.0), <code>~1.2</code> (1.2.x) or <code>*</code>.</p>
+      <p>A plugin can also name the LuaKit versions it works with (<code>luakit = "&gt;=1.0"</code>), though spider's own
+        version in <code>app</code> is usually what matters.</p>
       <p>Code that should run when the plugin starts or stops goes in <code>plugin.init</code> and
         <code>plugin.shutdown</code>. The <code>plugin</code> table also has its <code>id</code>, <code>name</code>,
-        <code>version</code> and <code>dir</code>:</p>
+        <code>version</code> and <code>dir</code>. Every plugin gets this table, single-file ones too, where the id and
+        name are the file name:</p>
       <pre><code>-- ~/.config/spider/plugins/readlater/main.lua
 function plugin.init()
   spider.message("read later " .. plugin.version .. " ready")
@@ -309,7 +360,10 @@ end</code></pre>
         settings, rules and search engines. Its <code>spider.storage()</code> is saved first. <code>:plugins</code> also
         tells you when a loaded plugin's files changed on disk, so you know to reload it.</p>
       <p>Each plugin keeps its own global variables, so two plugins can't overwrite each other's by accident. To share
-        something on purpose, put it in <code>_G</code>: <code>_G.readlater = { add = add }</code>.</p>
+        something on purpose, put it in <code>_G</code>: <code>_G.readlater = { add = add }</code>. A plugin that
+        <code>require</code>s another one, or lists it in <code>requires</code>, can then use it.</p>
+      <p>Plugins are your own code running inside spider, with the same access as your init.lua. Keeping them apart
+        prevents accidents, not mischief, so only install plugins you'd be happy to run yourself.</p>
       <p>To share a plugin, share its file or folder.</p>
 
       <h2 id="reference">Reference</h2>
@@ -381,13 +435,15 @@ end, { when = { "image" } })</code></pre>
           <tr><td><code>spider.plugins.load(id)</code>, <code>.unload(id)</code>, <code>.reload(id)</code></td><td>Like the <code>:plugin-</code> commands</td></tr>
           <tr><td><code>spider.plugins.enable(id)</code>, <code>.disable(id)</code></td><td>Allow or stop loading it, for this session</td></tr>
           <tr><td><code>spider.version</code></td><td>spider's version, e.g. <code>"1.0.1"</code></td></tr>
+          <tr><td><code>plugin.id</code>, <code>.name</code>, <code>.version</code>, <code>.dir</code>, <code>plugin.init</code>, <code>plugin.shutdown</code></td><td>Inside a plugin: about itself, and its start and stop functions</td></tr>
+          <tr><td><code>spider.data_dir()</code></td><td>A folder where the calling plugin (or init.lua) can keep its own files</td></tr>
         </table>
       </div>
 
       <h3>Events</h3>
-      <p>Use with <code>spider.on(event, function)</code>. Where a return value matters, it's noted.
-        <code>spider.on</code> returns a handle; pass it to <code>spider.off</code> to stop listening, or pass an event
-        name to remove every function for that event.</p>
+      <p>Use with <code>spider.on(event, function)</code>, which returns a handle for <code>spider.off(handle)</code>;
+        <code>spider.off(event)</code> removes every function for that event. Where a return value matters, it's
+        noted. An unknown event name is an error, so typos don't go unnoticed.</p>
       <div class="table-wrap">
         <table>
           <tr><td><code>startup</code>, <code>quit</code></td><td>spider started, or is about to quit</td></tr>
