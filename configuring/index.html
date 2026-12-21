@@ -27,7 +27,8 @@
 
       <div class="toc">
         <ul>
-          <li><a href="#set">Changing settings</a></li>
+          <li><a href="#settings-page">The settings page</a></li>
+          <li><a href="#set">Changing settings with :set</a></li>
           <li><a href="#everyday">Everyday settings</a></li>
           <li><a href="#sites">Settings for one site</a></li>
           <li><a href="#keys">Keys</a></li>
@@ -40,7 +41,19 @@
         </ul>
       </div>
 
-      <h2 id="set">Changing settings</h2>
+      <h2 id="settings-page">The settings page</h2>
+      <p>Run <code>:settings</code> to open a page with everything you can change, grouped and searchable, each with a
+        short description and its default. It has four sections, which you can also open directly:</p>
+      <pre><code>:settings            every setting
+:settings engines    search shortcuts and the default engine
+:settings plugins    turn plugins on and off, load, unload and reload them
+:settings themes     pick a theme</code></pre>
+      <p>Changes take effect as soon as you make them and are saved to <code>~/.config/spider/settings.lua</code>, a Lua
+        file of plain <code>spider.set(...)</code> lines that spider writes for you. It's loaded before your
+        <code>init.lua</code>, so anything <code>init.lua</code> sets still wins. Use <em>Reset</em> on a setting to go
+        back to its default.</p>
+
+      <h2 id="set">Changing settings with :set</h2>
       <pre><code>:set                    show every setting and its value
 :set scroll.step        show one setting
 :set scroll.step 120    change it</code></pre>
@@ -207,14 +220,19 @@ rule header ||example.com^ DNT 1</code></pre>
         <table>
           <tr><td><code>~/.config/spider/config</code></td><td>Your settings, keys, search engines and rules</td></tr>
           <tr><td><code>~/.config/spider/init.lua</code></td><td>Your Lua configuration (see <a href="../extending/">Extending</a>)</td></tr>
+          <tr><td><code>~/.config/spider/settings.lua</code></td><td>What you change on the <a href="#settings-page">settings page</a></td></tr>
           <tr><td><code>~/.config/spider/plugins/</code></td><td>Plugins</td></tr>
           <tr><td><code>~/.config/spider/themes/</code></td><td>Themes</td></tr>
           <tr><td><code>~/.local/share/spider/state/</code></td><td>History, bookmarks, quick marks, your saved session</td></tr>
           <tr><td><code>~/.cache/spider/</code></td><td>Cookies and the page cache</td></tr>
         </table>
       </div>
-      <p>Saved passwords live in your system keyring (GNOME Keyring or KWallet). Private tabs leave nothing
-        behind in any of these.</p>
+      <p>On Windows, the configuration and the history, bookmarks and session all live in
+        <code>%LOCALAPPDATA%\spider\</code> (the <code>config</code> file, <code>init.lua</code>, <code>plugins\</code>,
+        <code>themes\</code> and <code>state\</code>), and cookies and the page cache in its <code>browser\</code>
+        folder.</p>
+      <p>Saved passwords live in your system keyring (GNOME Keyring or KWallet; Credential Manager on Windows). Private
+        tabs leave nothing behind in any of these.</p>
 
       <p>Next: <a href="../extending/">extend spider with Lua</a>.</p>
 

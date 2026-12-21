@@ -22,10 +22,48 @@
       </header>
 
       <h1>Installing spider</h1>
-      <p class="lead">spider runs on Linux. For now it's installed from source, which takes a few commands and a few
-        minutes.</p>
+      <p class="lead">spider runs on Linux and Windows. The quickest way in is a ready-made package from the
+        <a href="https://github.com/avitldgotlocked/spider/releases">releases page</a>; you can also compile it
+        yourself.</p>
 
-      <h2>1. Get the tools</h2>
+      <h2 id="packages">Download a package</h2>
+      <div class="table-wrap">
+        <table>
+          <tr><td>Debian and Ubuntu</td><td><code>spider_VERSION_amd64.deb</code></td></tr>
+          <tr><td>Fedora</td><td><code>spider-VERSION-1.x86_64.rpm</code></td></tr>
+          <tr><td>Windows 10 and 11 (64-bit)</td><td><code>spider-VERSION-win64-setup.exe</code></td></tr>
+          <tr><td>Windows, without installing</td><td><code>spider-VERSION-win64.zip</code></td></tr>
+        </table>
+      </div>
+
+      <h3 id="linux">Linux</h3>
+      <p>Install the package with your package manager, which also fetches what spider needs:</p>
+      <pre><code>sudo apt install ./spider_VERSION_amd64.deb        # Debian, Ubuntu
+sudo dnf install ./spider-VERSION-1.x86_64.rpm     # Fedora</code></pre>
+      <p>spider goes into <code>/opt/spider</code> (about 380&nbsp;MB). A <code>spider</code> command and a menu entry are
+        added, so you can start it from a terminal or your application launcher. To make it your default browser, so
+        links from other programs open in it:</p>
+      <pre><code>xdg-settings set default-web-browser spider.desktop</code></pre>
+      <p>To remove it: <code>sudo apt remove spider</code> or <code>sudo dnf remove spider</code>.</p>
+
+      <h3 id="windows">Windows</h3>
+      <p>Run <code>spider-VERSION-win64-setup.exe</code>. Windows may warn that the installer comes from an unknown
+        publisher: choose <em>More info</em>, then <em>Run anyway</em>. spider is installed into
+        <code>Program Files\spider</code> and appears in the Start menu.</p>
+      <p>To make it your default browser, open <em>Settings › Apps › Default apps</em>, pick spider, and set it for
+        HTTP, HTTPS and <code>.html</code> files.</p>
+      <p>Your settings, <code>init.lua</code>, plugins and themes live in <code>%LOCALAPPDATA%\spider\</code> (paste
+        that into Explorer's address bar to open it). Where the guides say <code>~/.config/spider/</code>, use this
+        folder on Windows. Saved logins are kept in Windows Credential Manager.</p>
+      <p>The <code>.zip</code> holds the same files without an installer: unzip it anywhere and run
+        <code>spider.exe</code>. To uninstall, use <em>Settings › Apps</em> or the Uninstall entry in spider's Start
+        menu folder.</p>
+
+      <h2 id="source">Compiling from source</h2>
+      <p>On Linux, spider builds with a few commands. (Windows builds are cross-compiled on Linux: see
+        <a href="#packages-build">building the packages</a> below.)</p>
+
+      <h3>1. Get the tools</h3>
       <p>On Fedora:</p>
       <pre><code>sudo dnf install gcc cmake make pkgconf-pkg-config git SDL2-devel SDL2_ttf-devel lua-devel \
   glib2-devel libpng-devel libX11-devel libsecret-devel libglvnd-devel \
@@ -38,36 +76,41 @@
       <p>Other distributions have the same packages under similar names: a C compiler, CMake, and the development
         files for SDL2, SDL2_ttf, Lua 5.4 or newer, GLib, libpng, X11, libsecret and EGL.</p>
 
-      <h2>2. Build it</h2>
+      <h3>2. Build it</h3>
       <pre><code>git clone https://sourceror.xyz/avitld/spider
 cd spider
 make</code></pre>
       <p>The first build downloads Chromium's engine (about 340&nbsp;MB) and
-        <a href="https://sourceror.xyz/avitld/LuaKit">LuaKit</a>, which runs spider's Lua, plugins and themes, so it
-        takes a while. Later builds are quick.
-        You can try spider right away with <code>make run</code>.</p>
+        <a href="https://sourceror.xyz/avitld/LuaKit">LuaKit</a>, the library that runs spider's Lua configuration,
+        plugins and themes, so it takes a while. Later builds are quick. You can try spider right away with
+        <code>make run</code>.</p>
 
-      <h2>3. Install it</h2>
+      <h3>3. Install it</h3>
       <pre><code>sudo make install</code></pre>
-      <p>spider goes into <code>/opt/spider</code> (about 380&nbsp;MB). A <code>spider</code> command and a menu entry are
-        added, so you can start it from a terminal or your application launcher.</p>
+      <p>This installs into <code>/opt/spider</code> with the same <code>spider</code> command and menu entry as the
+        packages. <code>sudo make uninstall</code> removes it again.</p>
 
-      <p>To make spider your default browser, so links from other programs open in it:</p>
-      <pre><code>xdg-settings set default-web-browser spider.desktop</code></pre>
+      <h3 id="packages-build">Building the packages</h3>
+      <p><code>make packages</code> builds the <code>.deb</code>, the <code>.rpm</code> and the Windows installer and
+        <code>.zip</code> into <code>dist/VERSION/</code>. It runs on Fedora: the Linux packages are built in Debian and
+        Fedora containers (Docker or Podman), and the Windows ones are cross-compiled with MinGW:</p>
+      <pre><code>sudo dnf install mingw64-gcc mingw64-sdl2-compat mingw64-SDL2_ttf mingw64-glib2 mingw64-libpng \
+  mingw32-nsis zip</code></pre>
+      <p><code>packaging/build-packages.sh windows</code> (or <code>deb</code>, <code>rpm</code>) builds just one
+        kind.</p>
 
-      <h3>Uninstalling</h3>
-      <pre><code>sudo make uninstall</code></pre>
-      <p>Your settings, bookmarks and history stay where they are (see <a href="../configuring/#files">where things
-        are kept</a>), in case you come back.</p>
+      <p>Uninstalling never touches your settings, bookmarks and history (see <a href="../configuring/#files">where
+        things are kept</a>), in case you come back.</p>
 
       <h2>Good to know</h2>
       <ul>
         <li><strong>Some videos won't play.</strong> A few sites only offer videos in formats spider can't play, such as
           H.264. Most big video sites also offer a format that works, so you'll rarely notice.</li>
         <li><strong>Keeping pages apart.</strong> spider uses Chromium's sandbox to keep websites isolated from the rest
-          of your computer. It works out of the box on most distributions; if your system doesn't allow it, spider
-          tells you in its message log (<code>:messages</code>).</li>
-        <li><strong>High-resolution screens.</strong> spider picks a sensible size on its own. If text looks too big or too
+          of your computer, on Linux and on Windows. It works out of the box on most systems; if yours doesn't allow
+          it, spider tells you in its message log (<code>:messages</code>).</li>
+        <li><strong>High-resolution screens.</strong> spider picks a sensible size on its own, following your display's
+          scaling on Windows. If text looks too big or too
           small, change it with <code>:set ui.scale 1.5</code>.</li>
       </ul>
 
