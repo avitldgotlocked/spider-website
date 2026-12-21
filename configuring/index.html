@@ -132,7 +132,8 @@ search.engine aw https://wiki.archlinux.org/index.php?search=%s</code></pre>
 :set colors.hints.bg #fabd2f
 :set colors.menu.selected.bg #504945</code></pre>
       <p>Colors are written as <code>#rgb</code>, <code>#rrggbb</code> or <code>#rrggbbaa</code> (with transparency). For a whole
-        theme at once, see <a href="../extending/#themes">themes</a>.</p>
+        theme at once, put it in a theme file and switch with <code>:theme NAME</code>; see
+        <a href="../extending/#themes">themes</a>.</p>
 
       <h3>The tab bar</h3>
       <div class="table-wrap">
@@ -207,6 +208,7 @@ rule header ||example.com^ DNT 1</code></pre>
           <tr><td><code>~/.config/spider/config</code></td><td>Your settings, keys, search engines and rules</td></tr>
           <tr><td><code>~/.config/spider/init.lua</code></td><td>Your Lua configuration (see <a href="../extending/">Extending</a>)</td></tr>
           <tr><td><code>~/.config/spider/plugins/</code></td><td>Plugins</td></tr>
+          <tr><td><code>~/.config/spider/themes/</code></td><td>Themes</td></tr>
           <tr><td><code>~/.local/share/spider/state/</code></td><td>History, bookmarks, quick marks, your saved session</td></tr>
           <tr><td><code>~/.cache/spider/</code></td><td>Cookies and the page cache</td></tr>
         </table>

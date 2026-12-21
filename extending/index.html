@@ -100,10 +100,12 @@ end)</code></pre>
       <p>The full list of events is in the <a href="#reference">reference</a>.</p>
 
       <h2 id="themes">Themes</h2>
-      <p><code>spider.theme</code> sets many colors at once. Keep a theme in its own file, say
-        <code>~/.config/spider/lua/gruvbox.lua</code>, and load it with <code>require</code>:</p>
-      <pre><code>-- ~/.config/spider/lua/gruvbox.lua
-spider.theme{
+      <p>A theme is a Lua file in <code>~/.config/spider/themes/</code> that returns its colors and fonts. Pick one with
+        <code>:theme gruvbox</code> (spider remembers it), list the ones you have with <code>:theme</code>, and go back to
+        the default look with <code>:theme none</code>.</p>
+      <pre><code>-- ~/.config/spider/themes/gruvbox.lua
+return {
+  name = "Gruvbox",
   tabs = {
     bg = "#1d2021", fg = "#a89984",
     selected = { bg = "#3c3836", fg = "#fbf1c7" },
@@ -116,11 +118,17 @@ spider.theme{
   hints = { bg = "#fabd2f", fg = "#1d2021" },
   panel = { bg = "#1d2021", fg = "#ebdbb2" },
   fonts = { path = "~/.local/share/fonts/Iosevka.ttf", size = 14 },
-}
-
--- in init.lua
-require("gruvbox")</code></pre>
-      <p>Run <code>:set colors.</code> to see every color you can change.</p>
+}</code></pre>
+      <p>A theme can build on another one with <code>base</code>, and only list what it changes:</p>
+      <pre><code>-- ~/.config/spider/themes/gruvbox-blue.lua
+return {
+  base = "gruvbox",
+  tabs = { selected = { bg = "#076678" } },
+}</code></pre>
+      <p>A color you set yourself, with <code>:set</code> or in your init.lua, always wins over the theme, so you can
+        theme everything and still change one color. Run <code>:set colors.</code> to see every color a theme can set.
+        The <code>theme</code> setting also takes a path to a file outside the themes folder.</p>
+      <p>To set colors straight from Lua instead, <code>spider.theme{...}</code> takes the same table.</p>
 
       <h2 id="segments">Status line pieces</h2>
       <p>Add your own piece to the status line, then list it in <code>statusbar.left</code> or
@@ -227,10 +235,10 @@ echo "open -t https://web.archive.org/web/$QUTE_URL" &gt;&gt; "$QUTE_FIFO"</code
       <pre><code>:bind -s ", a" spawn -u archive</code></pre>
 
       <h2 id="plugins">Plugins</h2>
-      <p>A plugin is a Lua file in <code>~/.config/spider/plugins/</code>, either <code>name.lua</code> or a folder
-        <code>name/</code> with an <code>init.lua</code> inside. spider loads them all after your init.lua. One broken plugin
-        doesn't stop the others, and its errors are labelled with its name in <code>:messages</code>.
-        <code>:plugins</code> lists what's loaded.</p>
+      <p>A plugin is Lua code in <code>~/.config/spider/plugins/</code>. The simplest is one file,
+        <code>name.lua</code>, or a folder <code>name/</code> with an <code>init.lua</code> inside. spider loads them all
+        after your init.lua. One broken plugin doesn't stop the others; its error shows in <code>:plugins</code> and
+        <code>:messages</code>.</p>
       <p>Plugins can have their own settings that work with <code>:set</code>, and somewhere to keep data between
         restarts:</p>
       <pre><code>-- ~/.config/spider/plugins/readlater.lua
@@ -253,8 +261,52 @@ spider.command("readlater-open", function()
     if i then spider.open(table.remove(list, i).url, { target = "tab" }) end
   end, { title = "read later" })
 end, { help = "Open a saved page." })</code></pre>
-      <p>To share a plugin, share the file. To turn one off without deleting it:
-        <code>:set plugins.disabled readlater</code>.</p>
+
+      <h3>Plugins you share</h3>
+      <p>A plugin meant for other people goes in a folder with a <code>plugin.lua</code> that describes it. Its code
+        goes in <code>main.lua</code> (or the file named by <code>entry</code>):</p>
+      <pre><code>-- ~/.config/spider/plugins/readlater/plugin.lua
+return {
+  id = "readlater",
+  name = "Read later",
+  version = "1.2.0",
+  description = "Keep a list of pages to read later",
+  author = "you",
+  app = ">=1.0",                   -- the spider versions it works with
+  requires = { "util", notes = ">=2.0" },   -- other plugins to load first
+}</code></pre>
+      <p>spider checks <code>app</code> against its own version and loads the plugins in <code>requires</code> first. If
+        something doesn't fit, the plugin isn't loaded and <code>:plugins</code> says why. Versions are written
+        <code>1.2.3</code>; constraints can be <code>&gt;=1.2</code>, <code>&lt;2</code>, <code>^1.2</code> (1.2 up to,
+        not including, 2.0), <code>~1.2</code> (1.2.x) or <code>*</code>.</p>
+      <p>Code that should run when the plugin starts or stops goes in <code>plugin.init</code> and
+        <code>plugin.shutdown</code>. The <code>plugin</code> table also has its <code>id</code>, <code>name</code>,
+        <code>version</code> and <code>dir</code>:</p>
+      <pre><code>-- ~/.config/spider/plugins/readlater/main.lua
+function plugin.init()
+  spider.message("read later " .. plugin.version .. " ready")
+end
+
+function plugin.shutdown()
+  spider.storage_save()
+end</code></pre>
+
+      <h3>Loading, unloading and reloading</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><td><code>:plugins</code></td><td>Every plugin, its version, whether it's loaded, and any error</td></tr>
+          <tr><td><code>:plugin-reload readlater</code></td><td>Pick up changes to a plugin you're working on</td></tr>
+          <tr><td><code>:plugin-unload readlater</code></td><td>Stop a plugin until the next start</td></tr>
+          <tr><td><code>:plugin-load readlater</code></td><td>Start it again, or a plugin you just added</td></tr>
+          <tr><td><code>:set plugins.disabled readlater</code></td><td>Don't load it at all (from the next start or <code>:config-source</code>)</td></tr>
+        </table>
+      </div>
+      <p>Unloading takes away everything the plugin added: its commands, keys, timers, status line pieces, menu entries,
+        settings, rules and search engines. Its <code>spider.storage()</code> is saved first. <code>:plugins</code> also
+        tells you when a loaded plugin's files changed on disk, so you know to reload it.</p>
+      <p>Each plugin keeps its own global variables, so two plugins can't overwrite each other's by accident. To share
+        something on purpose, put it in <code>_G</code>: <code>_G.readlater = { add = add }</code>.</p>
+      <p>To share a plugin, share its file or folder.</p>
 
       <h2 id="reference">Reference</h2>
       <h3>Settings, keys and commands</h3>
@@ -269,6 +321,7 @@ end, { help = "Open a saved page." })</code></pre>
           <tr><td><code>spider.completion(command, function(text))</code></td><td>Suggestions for your command's argument</td></tr>
           <tr><td><code>spider.mode_define(name, {...})</code>, <code>spider.mode_enter(name)</code></td><td>Modes of your own</td></tr>
           <tr><td><code>spider.theme{...}</code></td><td>Many colors at once</td></tr>
+          <tr><td><code>spider.themes()</code>, <code>spider.theme_get(path)</code></td><td>The theme files you have, and a value from the current theme (<code>"tabs.bg"</code>)</td></tr>
           <tr><td><code>spider.search_engine(name, url, {suggest=})</code></td><td>Add a search shortcut</td></tr>
           <tr><td><code>spider.rule{match=, action=, to=}</code></td><td>Block or redirect requests (like <a href="../configuring/#rules">rule lines</a>)</td></tr>
         </table>
@@ -320,11 +373,17 @@ end, { when = { "image" } })</code></pre>
           <tr><td><code>spider.clipboard.get()</code>, <code>spider.clipboard.set(text)</code></td><td>The clipboard</td></tr>
           <tr><td><code>spider.json.encode</code>, <code>spider.json.decode</code></td><td>JSON</td></tr>
           <tr><td><code>spider.mode()</code></td><td>The current mode</td></tr>
+          <tr><td><code>spider.plugins.list()</code></td><td>Every plugin, with <code>id</code>, <code>name</code>, <code>version</code>, <code>loaded</code>, <code>enabled</code> and <code>error</code></td></tr>
+          <tr><td><code>spider.plugins.load(id)</code>, <code>.unload(id)</code>, <code>.reload(id)</code></td><td>Like the <code>:plugin-</code> commands</td></tr>
+          <tr><td><code>spider.plugins.enable(id)</code>, <code>.disable(id)</code></td><td>Allow or stop loading it, for this session</td></tr>
+          <tr><td><code>spider.version</code></td><td>spider's version, e.g. <code>"1.0.1"</code></td></tr>
         </table>
       </div>
 
       <h3>Events</h3>
-      <p>Use with <code>spider.on(event, function)</code>. Where a return value matters, it's noted.</p>
+      <p>Use with <code>spider.on(event, function)</code>. Where a return value matters, it's noted.
+        <code>spider.on</code> returns a handle; pass it to <code>spider.off</code> to stop listening, or pass an event
+        name to remove every function for that event.</p>
       <div class="table-wrap">
         <table>
           <tr><td><code>startup</code>, <code>quit</code></td><td>spider started, or is about to quit</td></tr>
@@ -340,6 +399,8 @@ end, { when = { "image" } })</code></pre>
           <tr><td><code>permission_request</code> <i>(tab, site, what)</i></td><td>A site wants your camera, location… Return <code>true</code> or <code>false</code> to answer for the user</td></tr>
           <tr><td><code>hint_followed</code> <i>(tab, kind, url)</i></td><td>A link was picked with hints</td></tr>
           <tr><td><code>setting_changed</code> <i>(_, name)</i></td><td>A setting changed</td></tr>
+          <tr><td><code>theme_changed</code> <i>(name)</i></td><td>A theme was loaded or cleared</td></tr>
+          <tr><td><code>plugin_loaded</code>, <code>plugin_unloaded</code> <i>(_, id)</i></td><td>A plugin started or stopped</td></tr>
         </table>
       </div>
 
